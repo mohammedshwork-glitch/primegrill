@@ -85,12 +85,12 @@ td.n{font-family:"Bebas Neue",sans-serif;font-size:22px;letter-spacing:1px}
 .thumb{width:44px;height:44px;border-radius:10px;object-fit:cover;vertical-align:middle;cursor:pointer;background:#000}
 .pill{display:inline-block;border-radius:99px;padding:2px 12px;font-size:13px}
 .p-in{background:#56683a55;color:#cfe0a8}.p-out{background:#3a3a35;color:#ccc}.p-late{background:#d9534f33;color:#ff8a86}.p-warn{background:#e0a84033;color:#f0c674}
-.form{display:grid;grid-template-columns:1fr 1fr 140px auto;gap:10px;align-items:end}
+.form{display:grid;grid-template-columns:1fr 1fr 130px 140px auto;gap:10px;align-items:end}
 .form label{font-size:14px;color:var(--mut)}
 #big{position:fixed;inset:0;background:#000d;display:grid;place-items:center;z-index:9}
 #big img{max-width:90vw;max-height:80vh;border-radius:20px}
 #big div{color:#fff;text-align:center;margin-top:10px}
-@media(max-width:640px){.form{grid-template-columns:1fr 1fr}.stat b{font-size:36px}}
+@media(max-width:640px){#pinChange div[style*="grid"]{grid-template-columns:1fr!important}.form{grid-template-columns:1fr 1fr}.form button{grid-column:1/-1}.stat b{font-size:36px}}
 </style>
 </head>
 <body>
@@ -102,7 +102,13 @@ td.n{font-family:"Bebas Neue",sans-serif;font-size:22px;letter-spacing:1px}
     <div class="clock"><div class="t bb" id="clk">--:--</div><div class="d"><span id="ampm"></span> · <span id="dte"></span></div></div>
   </div>
 
-  <div class="tag" id="stEnter">
+  <div class="tag hide" id="stLocked" style="text-align:center">
+    <div class="bb" style="font-size:90px;line-height:1;color:var(--red)">✕</div>
+    <h2>هذا الجهاز غير مفعّل</h2>
+    <div class="sub">تسجيل الحضور يكون من جهاز المطعم فقط</div>
+  </div>
+
+  <div class="tag hide" id="stEnter">
     <h2>تسجيل الحضور</h2>
     <div class="sub">اكتب رقم جوالك</div>
     <div class="phone bb" id="phoneTxt"><span class="ph">05X XXX XXXX</span></div>
@@ -147,6 +153,7 @@ td.n{font-family:"Bebas Neue",sans-serif;font-size:22px;letter-spacing:1px}
       <button type="button" data-t="today" class="on">اليوم</button>
       <button type="button" data-t="report">التقرير الشهري</button>
       <button type="button" data-t="emps">الموظفين</button>
+      <button type="button" data-t="devs">الإعدادات</button>
       <button type="button" id="logout" class="ghost">خروج</button>
     </div>
 
@@ -165,7 +172,7 @@ td.n{font-family:"Bebas Neue",sans-serif;font-size:22px;letter-spacing:1px}
     <section id="t-report" class="hide">
       <div class="box">
         <h3><span>التقرير الشهري</span><input type="month" id="month" style="width:auto;min-height:44px;padding:6px 10px"></h3>
-        <div class="scroll"><table><thead><tr><th>الموظف</th><th>أيام الحضور</th><th>الساعات</th><th>دقايق التأخير</th><th>بدون انصراف</th></tr></thead><tbody id="repBody"></tbody></table></div>
+        <div class="scroll"><table><thead><tr><th>الموظف</th><th>أيام الحضور</th><th>الساعات</th><th>دخول متأخر (د)</th><th>خروج مبكر (د)</th><th>المجموع بالأيام</th><th>بدون انصراف</th></tr></thead><tbody id="repBody"></tbody></table></div>
         <button type="button" id="csvBtn" class="ghost" style="margin-top:14px">⬇ تحميل التقرير (Excel)</button>
       </div>
       <div class="box hide" id="detBox"><h3><span id="detTtl"></span><button type="button" class="ghost" id="detClose" style="min-height:40px;font-size:15px">إغلاق</button></h3>
@@ -173,16 +180,42 @@ td.n{font-family:"Bebas Neue",sans-serif;font-size:22px;letter-spacing:1px}
       </div>
     </section>
 
+    <section id="t-devs" class="hide">
+      <form class="box" id="pinChange" autocomplete="off">
+        <h3><span>تغيير الرقم السري</span></h3>
+        <p style="color:var(--mut);margin:0 0 12px">بعد التغيير، الرقم القديم ما يشتغل، وكل الأجهزة الداخلة للوحة المدير تطلع تلقائياً.</p>
+        <div style="display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))">
+          <input id="pinOld" type="password" inputmode="numeric" placeholder="الرقم الحالي" required>
+          <input id="pinNew" type="password" inputmode="numeric" placeholder="الرقم الجديد" required>
+          <input id="pinNew2" type="password" inputmode="numeric" placeholder="أعد الرقم الجديد" required>
+        </div>
+        <button type="submit" style="margin-top:12px">حفظ الرقم الجديد</button>
+        <div id="pinChMsg"></div>
+      </form>
+      <div class="box">
+        <h3><span>أجهزة البصمة</span></h3>
+        <p style="color:var(--mut);margin:0 0 12px">التسجيل ما يقبل إلا من جهاز مفعّل. افتح هالصفحة على آيباد المطعم واضغط الزر.</p>
+        <div id="thisDev" style="margin-bottom:12px"></div>
+        <button type="button" id="actDev">تفعيل هذا الجهاز كجهاز بصمة</button>
+        <div id="devMsg"></div>
+      </div>
+      <div class="box"><h3><span>الأجهزة المفعّلة</span></h3>
+        <div class="scroll"><table><thead><tr><th>الجهاز</th><th>تاريخ التفعيل</th><th></th></tr></thead><tbody id="devBody"></tbody></table></div>
+        <div id="noDevs" style="color:var(--mut)">ما فيه أجهزة مفعّلة. البصمة موقفة لين تفعّل جهاز.</div>
+      </div>
+    </section>
+
     <section id="t-emps" class="hide">
       <form class="box form" id="empForm">
         <div><label for="eName">اسم الموظف</label><input id="eName" required maxlength="30"></div>
         <div><label for="ePhone">رقم الجوال</label><input id="ePhone" inputmode="numeric" required placeholder="05xxxxxxxx" dir="ltr"></div>
-        <div><label for="eShift">بداية الدوام</label><input id="eShift" type="time"></div>
+        <div><label for="eShift">بداية الدوام</label><input id="eShift" type="time" value="16:00"></div>
+        <div><label for="eEnd">نهاية الدوام</label><input id="eEnd" type="time"></div>
         <button type="submit">إضافة</button>
       </form>
       <div id="empMsg"></div>
       <div class="box"><h3><span>الموظفين</span><span class="pill p-out" id="empCount"></span></h3>
-        <div class="scroll"><table><thead><tr><th>الاسم</th><th>الجوال</th><th>بداية الدوام</th><th></th></tr></thead><tbody id="empBody"></tbody></table></div>
+        <div class="scroll"><table><thead><tr><th>الاسم</th><th>الجوال</th><th>بداية الدوام</th><th>نهاية الدوام</th><th>المدة</th><th></th></tr></thead><tbody id="empBody"></tbody></table></div>
       </div>
     </section>
   </div>
@@ -202,14 +235,16 @@ const firebaseConfig = {
 };
 const ADMIN_PIN = "0055";   // الرقم السري للمدير
 const LATE_GRACE = 5;       // دقايق سماح قبل ما ينحسب تأخير
-const DAY_START_HOUR = 5;   // اليوم يبدأ 5 الفجر (عشان شفتات بعد 12 الليل)
+const DEFAULT_HOURS = 12;   // ساعات الدوام الافتراضية للموظف
+const DAY_START_HOUR = 8;   // اليوم يبدأ 8 الصبح (عشان الشفتات اللي تخلص الفجر تنحسب على نفس اليوم)
 /* =================================== */
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, doc, collection, query, where, onSnapshot, setDoc, deleteDoc, addDoc, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, doc, collection, query, where, onSnapshot, setDoc, deleteDoc, addDoc, getDocs, getDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const db = getFirestore(initializeApp(firebaseConfig));
-const EMPS = "pg_emps", LOGS = "pg_logs";
+const EMPS = "pg_emps", LOGS = "pg_logs", DEVS = "pg_devices", SETTINGS = "pg_settings";
+const myDev = () => store.get("pg_device");
 const $ = id => document.getElementById(id);
 const show = (id, on) => $(id).classList.toggle("hide", !on);
 const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
@@ -225,7 +260,7 @@ const tsDate = x => x?.toDate ? x.toDate() : new Date();
 let emps = new Map();
 onSnapshot(collection(db, EMPS), s => { emps = new Map(s.docs.map(d => [d.id, d.data()])); window.dispatchEvent(new Event("emps")); });
 
-const route = () => { const a = location.hash === "#admin"; show("kiosk", !a); show("admin", a); if (a) adminInit(); else kioskInit(); };
+const route = async () => { const a = location.hash === "#admin"; show("kiosk", !a); show("admin", a); if (a) { await loadPin(); adminInit(); } else kioskInit(); };
 window.addEventListener("hashchange", route);
 
 /* ======================= الكشك ======================= */
@@ -240,7 +275,17 @@ function kioskInit() {
     b.onclick = () => press(k); return b; }));
   $("backBtn").onclick = resetKiosk;
   $("actBtn").onclick = doLog;
-  keepAwake(); document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && keepAwake());
+  keepAwake(); document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { keepAwake(); checkDevice(); } });
+  checkDevice();
+}
+let devOk = false;
+async function checkDevice() {
+  const id = myDev();
+  let ok = false;
+  if (id) { try { ok = (await getDoc(doc(db, DEVS, id))).exists(); } catch (e) { ok = devOk; } }
+  devOk = ok;
+  if (!ok) { resetKiosk(); show("stEnter", false); }
+  show("stLocked", !ok); if (ok && !cur) show("stEnter", true);
 }
 async function keepAwake() { try { if ("wakeLock" in navigator) wake = await navigator.wakeLock.request("screen"); } catch (e) {} }
 function renderPhone() {
@@ -249,6 +294,7 @@ function renderPhone() {
   el.textContent = typed.replace(/^(\d{3})(\d{0,3})(\d{0,4}).*/, (m, a, b, c) => [a, b, c].filter(Boolean).join(" "));
 }
 function press(k) {
+  if (!devOk) return;
   startCam();
   if (k === "del") typed = typed.slice(0, -1); else if (k === "clr") typed = ""; else if (typed.length < 10) typed += k;
   renderPhone();
@@ -290,26 +336,45 @@ async function doLog() {
   const photo = snap(), now = new Date();
   $("flash").style.transition = "none"; $("flash").style.opacity = .8; requestAnimationFrame(() => { $("flash").style.transition = "opacity .5s"; $("flash").style.opacity = 0; });
   try {
-    await addDoc(collection(db, LOGS), { phone: cur.ph, name: cur.e.name, type: cur.type, day: dayKey(now), at: serverTimestamp(), photo: photo || "" });
+    await addDoc(collection(db, LOGS), { phone: cur.ph, name: cur.e.name, type: cur.type, day: dayKey(now), at: serverTimestamp(), photo: photo || "", device: myDev() || "" });
     $("okName").textContent = (cur.type === "in" ? "أهلاً " : "يعطيك العافية ") + cur.e.name;
     $("okTime").textContent = (cur.type === "in" ? "سجلت حضورك " : "سجلت انصرافك ") + fTime(now);
     show("stEmp", false); show("stOk", true);
     clearTimeout(resetT); resetT = setTimeout(resetKiosk, 3500);
-  } catch (e) { $("actBtn").disabled = false; $("empState").textContent = "ما انحفظ، تأكد من الإنترنت وجرّب مرة ثانية"; }
+  } catch (e) { $("actBtn").disabled = false; $("empState").textContent = e.code === "permission-denied" ? "هذا الجهاز غير مفعّل للبصمة" : "ما انحفظ، تأكد من الإنترنت وجرّب مرة ثانية"; if (e.code === "permission-denied") checkDevice(); }
 }
-function resetKiosk() { clearTimeout(resetT); typed = ""; cur = null; renderPhone(); show("stEmp", false); show("stOk", false); show("stEnter", true); }
+function resetKiosk() { clearTimeout(resetT); typed = ""; cur = null; renderPhone(); show("stEmp", false); show("stOk", false); show("stEnter", devOk); }
 
 /* ======================= المدير ======================= */
 let aReady = false, todayLogs = [], unsubToday = null;
+// الرقم السري: ينحفظ مشفّر في قاعدة البيانات. إذا ما انحفظ رقم، يشتغل ADMIN_PIN اللي فوق
+async function sha(s) { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("pg-salt|" + firebaseConfig.projectId + "|" + s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join(""); }
+let pinCfg = null; // {hash, ver}
+async function loadPin() { try { const s = await getDoc(doc(db, SETTINGS, "admin")); pinCfg = s.exists() ? s.data() : null; } catch (e) { pinCfg = null; } return pinCfg; }
+async function pinOk(p) { const c = await loadPin(); return c && c.hash ? (await sha(p)) === c.hash : p === ADMIN_PIN; }
+const curVer = () => String(pinCfg?.ver || "0");
 function adminInit() {
-  const logged = store.get("pg_admin") === "1";
+  const logged = !!store.get("pg_admin") && store.get("pg_admin") === curVer();
   show("pinForm", !logged); show("panel", logged);
   if (aReady) return; aReady = true;
-  $("pinForm").onsubmit = e => { e.preventDefault(); if (digits($("pin").value) === ADMIN_PIN) { store.set("pg_admin", "1"); adminInit(); startAdmin(); } else say("pinMsg", "الرقم السري غلط."); };
+  $("pinForm").onsubmit = async e => { e.preventDefault(); const p = digits($("pin").value);
+    if (await pinOk(p)) { store.set("pg_admin", curVer()); $("pin").value = ""; adminInit(); startAdmin(); } else say("pinMsg", "الرقم السري غلط."); };
+  $("pinChange").onsubmit = async e => { e.preventDefault();
+    const o = digits($("pinOld").value), n = digits($("pinNew").value), n2 = digits($("pinNew2").value);
+    if (n.length < 4) return say("pinChMsg", "الرقم الجديد لازم 4 أرقام أو أكثر (ننصح بـ 6).");
+    if (n !== n2) return say("pinChMsg", "الرقم الجديد مو متطابق.");
+    if (!(await pinOk(o))) return say("pinChMsg", "الرقم الحالي غلط.");
+    const ver = Date.now().toString(36);
+    try { await setDoc(doc(db, SETTINGS, "admin"), { hash: await sha(n), ver }); pinCfg = { hash: "x", ver }; store.set("pg_admin", ver);
+      $("pinChange").reset(); say("pinChMsg", "تغيّر الرقم السري ✓ الأجهزة الثانية طلعت من لوحة المدير.", true); }
+    catch (x) { say("pinChMsg", "ما انحفظ. تأكد إنك حدّثت قواعد Firebase."); } };
+  // لو تغيّر الرقم من جهاز ثاني، هالجهاز يطلع
+  onSnapshot(doc(db, SETTINGS, "admin"), s => { pinCfg = s.exists() ? s.data() : null;
+    if (store.get("pg_admin") && store.get("pg_admin") !== curVer()) { store.del("pg_admin"); show("pinForm", true); show("panel", false); } }, () => {});
   $("logout").onclick = () => { store.del("pg_admin"); adminInit(); };
   document.querySelectorAll(".tabs button[data-t]").forEach(b => b.onclick = () => {
     document.querySelectorAll(".tabs button[data-t]").forEach(x => x.classList.toggle("on", x === b));
-    ["today", "report", "emps"].forEach(t => show("t-" + t, t === b.dataset.t));
+    ["today", "report", "emps", "devs"].forEach(t => show("t-" + t, t === b.dataset.t));
     if (b.dataset.t === "report") loadReport();
   });
   $("big").onclick = () => show("big", false);
@@ -317,7 +382,37 @@ function adminInit() {
   const n = new Date(); $("month").value = `${n.getFullYear()}-${p2(n.getMonth() + 1)}`;
   $("month").onchange = loadReport; $("csvBtn").onclick = csv; $("detClose").onclick = () => show("detBox", false);
   window.addEventListener("emps", () => { renderEmps(); renderToday(); });
+  $("actDev").onclick = activateDev;
   if (logged) startAdmin();
+}
+let devs = [];
+function startDevs() {
+  onSnapshot(collection(db, DEVS), s => { devs = s.docs.map(d => ({ id: d.id, ...d.data() })); renderDevs(); }, () => {});
+}
+function renderDevs() {
+  const mine = myDev(), active = devs.some(d => d.id === mine);
+  $("thisDev").innerHTML = "";
+  const p = document.createElement("span"); p.className = "pill " + (active ? "p-in" : "p-out");
+  p.textContent = active ? "هذا الجهاز مفعّل ✓" : "هذا الجهاز غير مفعّل"; $("thisDev").append(p);
+  $("actDev").classList.toggle("hide", active);
+  show("noDevs", devs.length === 0);
+  $("devBody").replaceChildren(...devs.map(d => {
+    const tr = document.createElement("tr");
+    tr.append(cell((d.name || "جهاز") + (d.id === mine ? " (هذا)" : "")), cell(d.at?.toDate ? fDate(d.at.toDate()) : "—"));
+    const td = document.createElement("td"), b = document.createElement("button"); b.type = "button"; b.className = "ghost"; b.style.minHeight = "40px"; b.style.fontSize = "15px"; b.textContent = "إلغاء التفعيل";
+    let armed = false;
+    b.onclick = async () => { if (!armed) { armed = true; b.textContent = "متأكد؟"; setTimeout(() => { armed = false; b.textContent = "إلغاء التفعيل"; }, 3000); return; }
+      try { await deleteDoc(doc(db, DEVS, d.id)); if (d.id === mine) store.del("pg_device"); say("devMsg", "انلغى تفعيل الجهاز", true); } catch (x) { say("devMsg", "ما انلغى."); } };
+    td.append(b); tr.append(td); return tr;
+  }));
+}
+async function activateDev() {
+  const a = new Uint8Array(18); crypto.getRandomValues(a);
+  const id = "d" + [...a].map(x => x.toString(16).padStart(2, "0")).join("");
+  const name = /iPad|Macintosh/.test(navigator.userAgent) && "ontouchend" in document ? "آيباد" : /iPhone|Android/.test(navigator.userAgent) ? "جوال" : "جهاز";
+  try { await setDoc(doc(db, DEVS, id), { name: name + " الكاشير", at: serverTimestamp() }); store.set("pg_device", id);
+    say("devMsg", "تم تفعيل الجهاز ✓ اطلع من لوحة المدير قبل ما تترك الجهاز", true); renderDevs(); }
+  catch (e) { say("devMsg", "ما تفعّل. تأكد إنك حدّثت قواعد Firebase."); }
 }
 function startAdmin() {
   if (unsubToday) return;
@@ -326,13 +421,29 @@ function startAdmin() {
   unsubToday = onSnapshot(query(collection(db, LOGS), where("day", "==", today)), s => {
     todayLogs = s.docs.map(d => d.data()).sort((a, b) => tsDate(b.at) - tsDate(a.at)); renderToday();
   });
-  renderEmps();
+  renderEmps(); startDevs();
+}
+const toMin = s => { const [h, m] = String(s).split(":").map(Number); return h * 60 + (m || 0); };
+// مدة الدوام بالدقايق: من البداية للنهاية (لو النهاية بعد 12 الليل تنحسب صح)
+const shiftDur = e => (e?.shift && e?.shiftEnd) ? (((toMin(e.shiftEnd) - toMin(e.shift)) + 1440) % 1440 || 1440) : (e?.hours || DEFAULT_HOURS) * 60;
+// أقرب بداية دوام لوقت معيّن
+function shiftStartNear(e, t) {
+  const [h, m] = e.shift.split(":").map(Number), d = new Date(t); d.setHours(h, m, 0, 0);
+  let diff = (t - d) / 60000;
+  while (diff > 720) { d.setDate(d.getDate() + 1); diff -= 1440; }
+  while (diff <= -720) { d.setDate(d.getDate() - 1); diff += 1440; }
+  return d;
 }
 const lateMin = (e, firstIn) => {
   if (!e?.shift || !firstIn) return 0;
-  const [h, m] = e.shift.split(":").map(Number), d = new Date(firstIn); d.setHours(h, m, 0, 0);
-  if (firstIn - d < -6 * 3600000) d.setDate(d.getDate() - 1);
-  const diff = Math.round((firstIn - d) / 60000);
+  const diff = Math.round((firstIn - shiftStartNear(e, firstIn)) / 60000);
+  return diff > LATE_GRACE ? diff : 0;
+};
+// الخروج المبكر: الفرق بين نهاية الدوام ووقت الانصراف
+const earlyMin = (e, firstIn, lastOut) => {
+  if (!e?.shift || !e?.shiftEnd || !firstIn || !lastOut) return 0;
+  const end = new Date(shiftStartNear(e, firstIn).getTime() + shiftDur(e) * 60000);
+  const diff = Math.round((end - lastOut) / 60000);
   return diff > LATE_GRACE ? diff : 0;
 };
 function photoCell(src, cap) {
@@ -357,8 +468,10 @@ function renderToday() {
     const td = document.createElement("td"), p = document.createElement("span");
     const ls = by.get(l.phone) || [], isFirstIn = l.type === "in" && ls.find(x => x.type === "in") === l;
     const lm = isFirstIn ? lateMin(emps.get(l.phone), d) : 0;
-    p.className = "pill " + (l.type === "in" ? (lm ? "p-late" : "p-in") : "p-out");
-    p.textContent = l.type === "in" ? (lm ? `حضور – متأخر ${lm} د` : "حضور") : "انصراف"; td.append(p);
+    const fi = ls.find(x => x.type === "in"), isLastOut = l.type === "out" && ls[ls.length - 1] === l;
+    const em = isLastOut && fi ? earlyMin(emps.get(l.phone), tsDate(fi.at), d) : 0;
+    p.className = "pill " + (l.type === "in" ? (lm ? "p-late" : "p-in") : (em ? "p-late" : "p-out"));
+    p.textContent = l.type === "in" ? (lm ? `حضور – متأخر ${lm} د` : "حضور") : (em ? `انصراف – مبكر ${em} د` : "انصراف"); td.append(p);
     tr.append(td, cell(fTime(d), "n")); return tr;
   }));
 }
@@ -368,7 +481,18 @@ function renderEmps() {
   $("empCount").textContent = list.length + " موظف";
   $("empBody").replaceChildren(...list.map(([ph, e]) => {
     const tr = document.createElement("tr");
-    tr.append(cell(e.name), cell(ph, "n"), cell(e.shift || "—", "n"));
+    tr.append(cell(e.name), cell(ph, "n"));
+    // بداية ونهاية الدوام قابلة للتعديل مباشرة
+    const durTd = cell((shiftDur(e) / 60) + " س", "n");
+    for (const key of ["shift", "shiftEnd"]) {
+      const td = document.createElement("td"), inp = document.createElement("input");
+      inp.type = "time"; inp.value = e[key] || ""; inp.style.minHeight = "40px"; inp.style.width = "auto"; inp.style.padding = "4px 8px";
+      inp.onchange = async () => { if (!inp.value) return;
+        const upd = { ...e, [key]: inp.value }; const hours = shiftDur(upd) / 60;
+        try { await setDoc(doc(db, EMPS, ph), { [key]: inp.value, hours }, { merge: true }); say("empMsg", `انحفظ دوام ${e.name}: ${hours} ساعة ✓`, true); } catch (x) { say("empMsg", "ما انحفظ، جرّب مرة ثانية."); } };
+      td.append(inp); tr.append(td);
+    }
+    tr.append(durTd);
     const td = document.createElement("td"), b = document.createElement("button"); b.type = "button"; b.className = "ghost"; b.style.minHeight = "40px"; b.style.fontSize = "15px"; b.textContent = "حذف";
     let armed = false;
     b.onclick = async () => { if (!armed) { armed = true; b.textContent = "متأكد؟"; setTimeout(() => { armed = false; b.textContent = "حذف"; }, 3000); return; }
@@ -378,9 +502,11 @@ function renderEmps() {
 }
 async function addEmp(ev) {
   ev.preventDefault();
-  const name = $("eName").value.trim(), ph = normPhone($("ePhone").value), shift = $("eShift").value;
+  const name = $("eName").value.trim(), ph = normPhone($("ePhone").value), shift = $("eShift").value, shiftEnd = $("eEnd").value;
+  if (!shift || !shiftEnd) return say("empMsg", "حدد بداية الدوام ونهايته.");
+  const hours = shiftDur({ shift, shiftEnd }) / 60;
   if (!name) return say("empMsg", "اكتب الاسم."); if (!ph) return say("empMsg", "رقم الجوال لازم يبدأ بـ 05 ويكون 10 أرقام.");
-  try { await setDoc(doc(db, EMPS, ph), { name, phone: ph, shift: shift || "", active: true }); say("empMsg", `انضاف ${name} ✓`, true); $("empForm").reset(); }
+  try { await setDoc(doc(db, EMPS, ph), { name, phone: ph, shift, shiftEnd, hours, active: true }); say("empMsg", `انضاف ${name} ✓ (${hours} ساعة)`, true); $("empForm").reset(); $("eShift").value = shift; $("eEnd").value = shiftEnd; }
   catch (e) { say("empMsg", "ما انحفظ، جرّب مرة ثانية."); }
 }
 let rep = [];
@@ -396,28 +522,41 @@ async function loadReport() {
   for (const l of logs) { const k = l.phone; if (!by.has(k)) by.set(k, { name: l.name, days: new Map() }); const r = by.get(k); r.name = emps.get(k)?.name || l.name;
     if (!r.days.has(l.day)) r.days.set(l.day, []); r.days.get(l.day).push(l); }
   rep = [...by.entries()].map(([ph, r]) => {
-    let ms = 0, late = 0, open = 0; const days = [];
+    let ms = 0, late = 0, early = 0, open = 0; const days = [];
     r.days.forEach((ls, day) => {
       let inT = null, dms = 0, first = null, lastOut = null;
       for (const l of ls) { const d = tsDate(l.at); if (l.type === "in") { inT = d; if (!first) first = d; } else if (inT) { dms += d - inT; inT = null; lastOut = d; } }
       if (inT) open++;
       ms += dms; const lm = lateMin(emps.get(ph), first); late += lm;
-      days.push({ day, first, lastOut, dms, open: !!inT, lm, photos: ls.filter(x => x.photo).map(x => ({ src: x.photo, cap: `${r.name} – ${x.type === "in" ? "حضور" : "انصراف"} ${fTime(tsDate(x.at))}` })) });
+      const em = inT ? 0 : earlyMin(emps.get(ph), first, lastOut); early += em;
+      days.push({ day, first, lastOut, dms, open: !!inT, lm, em, photos: ls.filter(x => x.photo).map(x => ({ src: x.photo, cap: `${r.name} – ${x.type === "in" ? "حضور" : "انصراف"} ${fTime(tsDate(x.at))}` })) });
     });
-    return { ph, name: r.name, days, nDays: r.days.size, hours: ms / 3600000, late, open };
+    const dayMin = shiftDur(emps.get(ph));
+    return { ph, name: r.name, days, nDays: r.days.size, hours: ms / 3600000, late, early, open, dayMin, lateDays: (late + early) / dayMin };
   }).sort((a, b) => b.hours - a.hours);
   $("repBody").replaceChildren(...(rep.length ? rep.map(r => {
     const tr = document.createElement("tr"); tr.style.cursor = "pointer";
-    tr.append(cell(r.name), cell(r.nDays, "n"), cell(r.hours.toFixed(1), "n"), cell(r.late, "n"), cell(r.open || "—", "n"));
+    const ld = cell(lateTxt(r.late + r.early, r.dayMin)); if (r.lateDays >= 1) ld.style.color = "#ff8a86";
+    tr.append(cell(r.name), cell(r.nDays, "n"), cell(r.hours.toFixed(1), "n"), cell(r.late || "—", "n"), cell(r.early || "—", "n"), ld, cell(r.open || "—", "n"));
     tr.onclick = () => detail(r); return tr;
   }) : [cell("ما فيه بيانات لهالشهر.")]));
+}
+// يحوّل دقايق التأخير إلى: أيام + ساعات + دقايق (اليوم = ساعات دوام الموظف)
+function lateTxt(min, dayMin) {
+  if (!min) return "—";
+  const d = Math.floor(min / dayMin), rest = min - d * dayMin, h = Math.floor(rest / 60), m = Math.round(rest % 60);
+  const parts = [];
+  if (d) parts.push(d === 1 ? "يوم" : d === 2 ? "يومين" : d + " أيام");
+  if (h) parts.push(h + " س");
+  if (m) parts.push(m + " د");
+  return parts.join(" و ");
 }
 function detail(r) {
   $("detTtl").textContent = r.name; show("detBox", true);
   $("detBody").replaceChildren(...r.days.map(d => {
     const tr = document.createElement("tr");
     const dd = `${d.day.slice(6)}/${d.day.slice(4, 6)}`;
-    tr.append(cell(dd, "n"), cell(d.first ? fTime(d.first) + (d.lm ? ` (+${d.lm})` : "") : "—", "n"), cell(d.open ? "لم يسجل" : d.lastOut ? fTime(d.lastOut) : "—", "n"), cell((d.dms / 3600000).toFixed(1), "n"));
+    tr.append(cell(dd, "n"), cell(d.first ? fTime(d.first) + (d.lm ? ` (+${d.lm})` : "") : "—", "n"), cell(d.open ? "لم يسجل" : d.lastOut ? fTime(d.lastOut) + (d.em ? ` (-${d.em})` : "") : "—", "n"), cell((d.dms / 3600000).toFixed(1), "n"));
     const td = document.createElement("td"); d.photos.forEach(p => { const c = photoCell(p.src, p.cap); td.append(...c.childNodes); td.append(" "); }); tr.append(td);
     return tr;
   }));
@@ -425,7 +564,7 @@ function detail(r) {
 }
 function csv() {
   if (!rep.length) return;
-  const rows = [["الموظف", "الجوال", "أيام الحضور", "الساعات", "دقايق التأخير", "أيام بدون انصراف"], ...rep.map(r => [r.name, r.ph, r.nDays, r.hours.toFixed(2), r.late, r.open])];
+  const rows = [["الموظف", "الجوال", "أيام الحضور", "الساعات", "دخول متأخر (دقيقة)", "خروج مبكر (دقيقة)", "المجموع بالأيام", "المجموع بالأيام (رقم)", "أيام بدون انصراف"], ...rep.map(r => [r.name, r.ph, r.nDays, r.hours.toFixed(2), r.late, r.early, lateTxt(r.late + r.early, r.dayMin), r.lateDays.toFixed(2), r.open])];
   const txt = "﻿" + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt], { type: "text/csv;charset=utf-8" }));
   a.download = `حضور-برايم-جريل-${$("month").value}.csv`; a.click();
